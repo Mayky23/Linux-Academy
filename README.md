@@ -1,21 +1,20 @@
 # Linux Academy
 
-Web educativa e interactiva para aprender comandos de Linux mediante retos progresivos, terminal simulada, pistas y desbloqueo de niveles por `FLAG`.
+Web educativa e interactiva para aprender comandos de Linux mediante retos progresivos, terminal simulada, pistas y desbloqueo de niveles por `FLAGS`.
+
+Linux Academy está pensada para que el alumnado practique comandos de Linux de una forma más visual y guiada que una lista tradicional de ejercicios. La aplicación propone retos por niveles, valida la orden introducida en una terminal simulada y muestra el progreso del usuario durante el aprendizaje.
 
 ## URL
 
 [https://mayky23.github.io/Linux-Academy/](https://mayky23.github.io/Linux-Academy/)
 
-## Qué es
-
-Linux Academy está pensada para que el alumnado practique comandos de Linux de una forma más visual y guiada que una lista tradicional de ejercicios. La aplicación propone retos por niveles, valida la orden introducida en una terminal simulada y muestra el progreso del usuario durante el aprendizaje.
 
 ## Características
 
 - Aprendizaje por niveles: básico, intermedio y avanzado.
 - Terminal interactiva para practicar comandos.
 - Explicación, misión y pista para cada ejercicio.
-- Sistema de `FLAG` para desbloquear el siguiente nivel.
+- Sistema de `FLAGS` para desbloquear el siguiente nivel.
 - Progreso persistente en `localStorage`.
 - Interfaz visual mejorada manteniendo la paleta original del proyecto.
 - Catálogo de comandos separado en un archivo propio para facilitar el mantenimiento.
@@ -76,13 +75,6 @@ Linux Academy permite guardar y recuperar el avance del usuario mediante un arch
 
 El archivo exportado incluye una firma de integridad para dificultar la manipulación manual del contenido.
 
-- Solo se exportan las `FLAG` ya conseguidas.
-- Las `FLAG` no obtenidas no viajan en el archivo.
-- Los niveles desbloqueados se reconstruyen al importar.
-- Si el contenido del JSON se modifica manualmente, la importación se rechaza.
-
-Nota: al ser una web estática sin backend, esta validación está pensada como protección práctica frente a manipulación simple del archivo exportado.
-
 ## Novedades de la versión 2.0
 
 - Refactor del JavaScript principal.
@@ -91,7 +83,3 @@ Nota: al ser una web estática sin backend, esta validación está pensada como 
 - Panel de progreso mejorado.
 - Terminal más limpia, con scroll e historial.
 - Exportación e importación segura del progreso.
-
-## Autor
-
-Miguel Ángel Roldán de Haro
