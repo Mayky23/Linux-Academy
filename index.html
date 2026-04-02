@@ -9,99 +9,208 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <h1>Linux Academy - Aprende los comandos de Linux de manera interactiva</h1>
-    </header>
-    
-    <div class="container">
-        <!-- Intro Screen -->
-        <div class="intro-screen" id="intro-screen">
-            <h2>Bienvenido a Terminal Academy</h2>
-            <p>Domina Linux paso a paso mientras te enfrentas a emocionantes desafíos: aprende desde los 
-                comandos más básicos hasta los más avanzados, supera cada nivel y consigue una FLAG 
-                secreta que desbloqueará el siguiente reto. <br><br>¡Conviértete en un verdadero experto en 
-                Linux!<br><br> <b>By: Miguel Ángel Roldán de Haro</b></p>
-            <button class="start-btn" id="start-btn">Comenzar</button>
+    <header class="site-header">
+        <div class="header-copy">
+            <p class="eyebrow">Linux Academy</p>
+            <h1>Aprende comandos de Linux de forma interactiva</h1>
+            <p class="header-subtitle">Práctica guiada, progreso visible y retos por niveles.</p>
         </div>
-        
-        <!-- How it works modal -->
+    </header>
+
+    <main class="container">
+        <section class="intro-screen" id="intro-screen">
+            <div class="intro-hero">
+                <div class="intro-copy">
+                    <span class="intro-pill">Ruta de aprendizaje sencilla</span>
+                    <h2>Bienvenido a Terminal Academy</h2>
+                    <p>Domina Linux paso a paso con ejercicios prácticos, pistas visuales, seguimiento del progreso y flags para desbloquear nuevos niveles.</p>
+                    <div class="intro-actions">
+                        <button class="start-btn" id="start-btn">Comenzar</button>
+                        <button class="secondary-btn" id="open-instructions-btn">Cómo funciona</button>
+                    </div>
+                </div>
+                <div class="intro-terminal-card">
+                    <div class="terminal-header">
+                        <span class="terminal-dot red"></span>
+                        <span class="terminal-dot yellow"></span>
+                        <span class="terminal-dot green"></span>
+                        <span class="terminal-label">terminal-academy.sh</span>
+                    </div>
+                    <div class="terminal-preview">
+                        <p><span class="prompt-preview">usuario@linux:~$</span> ls</p>
+                        <p>documentos/ imagenes/ musica/ videos/ archivo.txt</p>
+                        <p><span class="prompt-preview">usuario@linux:~$</span> pwd</p>
+                        <p>/home/usuario</p>
+                        <p><span class="prompt-preview">usuario@linux:~$</span> echo "Hola Mundo"</p>
+                        <p>Hola Mundo</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="intro-steps">
+                <article class="intro-card">
+                    <i class="fas fa-terminal"></i>
+                    <h3>Practica</h3>
+                    <p>Cada reto te explica qué hace el comando y qué debes escribir.</p>
+                </article>
+                <article class="intro-card">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>Aprende</h3>
+                    <p>Usa pistas, ejemplos y feedback inmediato para entender cada paso.</p>
+                </article>
+                <article class="intro-card">
+                    <i class="fas fa-flag"></i>
+                    <h3>Desbloquea</h3>
+                    <p>Completa los niveles y usa las flags para avanzar al siguiente reto.</p>
+                </article>
+            </div>
+            <p class="author-line">By: Mayky</p>
+        </section>
+
         <div id="instructions-modal" class="modal hide">
             <h3 class="modal-title">¿Cómo funciona?</h3>
             <div class="modal-content">
-                <p>Esta aplicación te ayudará a aprender comandos de Linux de forma práctica:</p><br>
-                <ol style="text-align: left">
-                    <li>Cada nivel tiene varios comandos que deberás practicar.</li><br>
-                    <li>Completa todos los comandos de un nivel para desbloquear su FLAG.</li><br>
-                    <li>Usa la FLAG para desbloquear el siguiente nivel.</li><br>
-                    <li>¡Completa los tres niveles para convertirte en un experto de Linux!</li><br>
+                <p>Esta aplicación te ayuda a aprender Linux de forma práctica y visual:</p>
+                <ol class="instructions-list">
+                    <li>Lee la explicación del comando actual y la misión del ejercicio.</li>
+                    <li>Escribe el comando en la terminal simulada y pulsa Enter.</li>
+                    <li>Consulta la pista si lo necesitas y revisa el feedback tras cada intento.</li>
+                    <li>Completa todos los ejercicios de un nivel para obtener su FLAG.</li>
+                    <li>Usa la FLAG para desbloquear el siguiente nivel.</li>
+                    <li>Exporta tu progreso a un archivo JSON firmado para guardarlo e impórtalo después en este mismo navegador para continuar donde lo dejaste.</li>
                 </ol>
-                <p>Puedes usar el comando <strong>help</strong> en cualquier momento para obtener ayuda.</p>
+                <p>Puedes usar <strong>help</strong> para ver ayuda y <strong>clear</strong> para limpiar la terminal.</p>
             </div>
             <button class="modal-btn" id="close-instructions">Entendido</button>
         </div>
 
-        <!-- Command List Modal -->
         <div id="commands-list-modal" class="modal hide">
-            <h3 class="modal-title">Lista de Comandos</h3>
+            <h3 class="modal-title">Mapa de comandos</h3>
             <div class="modal-content">
                 <div id="command-list-content"></div>
             </div>
             <button class="modal-btn" id="close-commands-list">Cerrar</button>
         </div>
-        
-        <!-- Main App -->
+
         <div id="app-container" class="hide">
-            <div class="level-selector" id="level-selector">
-                <!-- Los botones de nivel se generarán dinámicamente -->
-            </div>
-            
-            <div class="level-progress">
-                <div class="level-info">
-                    <span id="progress-text">Nivel Básico: 0/24 comandos</span>
-                    <button class="command-list-btn" id="show-commands-list">Ver comandos</button>
+            <section class="dashboard-panel">
+                <div class="dashboard-top">
+                    <div class="dashboard-heading">
+                        <p class="section-kicker">Panel de aprendizaje</p>
+                        <h2>Tu progreso</h2>
+                        <p class="dashboard-subtitle">Consulta tu avance, guarda una copia de seguridad y recupera tu partida cuando quieras.</p>
+                    </div>
+                    <div class="dashboard-actions">
+                        <button class="command-list-btn" id="show-commands-list">Ver comandos</button>
+                        <button class="secondary-btn export-btn" id="export-progress-btn">Exportar progreso</button>
+                        <button class="secondary-btn import-btn" id="import-progress-btn">Importar progreso</button>
+                        <button class="submit-flag-btn" id="submit-flag-btn">Insertar FLAG</button>
+                        <button id="reset-progress-btn" class="reset-btn">
+                            <i class="fas fa-trash-alt"></i> Reiniciar progreso
+                        </button>
+                        <input type="file" id="import-progress-input" accept=".json,application/json" class="hide">
+                    </div>
                 </div>
-                <div class="flags-container" id="flags-container"></div>
-            </div>
-            
-            
-            <div class="command-info">
-                <h3 class="command-title" id="command-title">Comando: ls</h3>
-                <p class="command-description" id="command-description">El comando ls muestra el contenido de un directorio.</p>
-                <p class="task-description" id="task-description">Tarea: Usa el comando ls para listar los archivos en el directorio actual.</p>
-                <div id="hint-container" class="hide">
-                    <p class="hint-text" id="hint-text"></p>
-                </div>
-                <button class="hint-btn" id="hint-btn">Mostrar pista</button>
-                <p class="command-counter" id="command-counter">Comando 1 de 86</p>
-            </div>
-            
-            <div class="terminal-container">
-                <div class="terminal-output" id="terminal-output">Bienvenido a la terminal de Linux.
-                    Escribe los comandos y presiona Enter para ejecutarlos.
-                    Escribe 'help' para ver comandos disponibles en la simulación.
-                </div>
-                <div class="terminal-input-line">
-                    <span class="prompt" id="prompt">usuario@linux:~$</span>
-                    <input type="text" id="terminal-input" autofocus>
-                </div>
-            </div>
-            
-            <div style="text-align: center; margin-top: 1rem;">
-                <button class="submit-flag-btn" id="submit-flag-btn">Insertar FLAG</button>
 
-                <button id="reset-progress-btn" class="reset-btn">
+                <div class="level-selector" id="level-selector"></div>
 
-                    <i class="fas fa-trash-alt"></i> Reiniciar <br>Progreso
-                </button>
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <span class="stat-label">Nivel actual</span>
+                        <strong id="level-badge">Nivel Básico</strong>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-label">Completados</span>
+                        <strong id="completed-count">0</strong>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-label">Pendientes</span>
+                        <strong id="pending-count">0</strong>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-label">Flags obtenidas</span>
+                        <div class="flags-container" id="flags-container"></div>
+                    </article>
+                </div>
+
+                <div class="progress-card">
+                    <div class="level-info">
+                        <span id="progress-text">Nivel Básico: 0/24 comandos</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-meter" aria-hidden="true">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p class="next-unlock-text" id="next-unlock-text">Completa los retos para desbloquear nuevas flags.</p>
+                </div>
+            </section>
+
+            <div class="workspace-grid">
+                <section class="lesson-panel">
+                    <div class="panel-tags">
+                        <span class="tag level-tag" id="lesson-level-tag">Nivel Básico</span>
+                        <span class="tag command-tag" id="command-chip">ls</span>
+                    </div>
+
+                    <div class="command-info">
+                        <h3 class="command-title" id="command-title">Comando: ls</h3>
+                        <p class="command-description" id="command-description">El comando ls muestra el contenido de un directorio.</p>
+                    </div>
+
+                    <div class="lesson-card emphasis">
+                        <span class="card-label">Tu misión</span>
+                        <p class="task-description" id="task-description">Usa el comando ls para listar los archivos en el directorio actual.</p>
+                    </div>
+
+                    <div class="lesson-meta">
+                        <div class="lesson-card">
+                            <span class="card-label">Sintaxis sugerida</span>
+                            <code id="command-example">ls</code>
+                        </div>
+                        <div class="lesson-card">
+                            <span class="card-label">Progreso del nivel</span>
+                            <p class="command-counter" id="command-counter">Comando 1 de 24</p>
+                        </div>
+                    </div>
+
+                    <div id="hint-container" class="hint-box hide">
+                        <span class="card-label">Pista</span>
+                        <p class="hint-text" id="hint-text"></p>
+                    </div>
+
+                    <div id="feedback-panel" class="feedback-panel info">
+                        Escribe el comando en la terminal para completar el reto actual.
+                    </div>
+
+                    <p class="terminal-tip">Tip: escribe <code>clear</code> para limpiar la terminal.</p>
+
+                    <button class="hint-btn" id="hint-btn">Mostrar pista</button>
+                </section>
+
+                <section class="terminal-panel">
+                    <div class="terminal-header">
+                        <div class="terminal-controls">
+                            <span class="terminal-dot red"></span>
+                            <span class="terminal-dot yellow"></span>
+                            <span class="terminal-dot green"></span>
+                        </div>
+                        <span class="terminal-label">Simulador Linux</span>
+                    </div>
+                    <div class="terminal-container">
+                        <div class="terminal-output" id="terminal-output"></div>
+                        <div class="terminal-input-line">
+                            <span class="prompt" id="prompt">usuario@linux:~$</span>
+                            <input type="text" id="terminal-input" autofocus>
+                        </div>
+                    </div>
+                </section>
             </div>
 
-            <!-- Reset progress Modal -->
             <div id="reset-modal" class="hide">
                 <div class="overlay"></div>
                 <div class="flag-input-container">
-                    <h3 style="margin-top: 0; color: var(--accent-color);">Reiniciar Progreso</h3>
-                    <p>¿Estás seguro que deseas borrar todo tu progreso?</p>
-                    <p>Se eliminarán todos los comandos completados, niveles desbloqueados y flags obtenidas.</p>
+                    <h3>Reiniciar progreso</h3>
+                    <p>Se borrarán los comandos completados, niveles desbloqueados y flags guardadas.</p>
                     <div id="reset-message" class="flag-msg hide"></div>
                     <div class="flag-btns">
                         <button class="close-btn" id="cancel-reset-btn">Cancelar</button>
@@ -109,13 +218,12 @@
                     </div>
                 </div>
             </div>
-            
-            <!-- Flag Input Modal -->
+
             <div id="flag-modal" class="hide">
                 <div class="overlay"></div>
                 <div class="flag-input-container">
-                    <h3 style="margin-top: 0; color: var(--accent-color);">Insertar FLAG</h3>
-                    <p>Introduce la FLAG que has conseguido para desbloquear el siguiente nivel:</p>
+                    <h3>Insertar FLAG</h3>
+                    <p>Introduce la FLAG del nivel actual para desbloquear el siguiente nivel.</p>
                     <input type="text" id="flag-input" class="flag-input" placeholder="FLAG_XXXXX">
                     <div id="flag-message" class="flag-msg hide"></div>
                     <div class="flag-btns">
@@ -125,13 +233,13 @@
                 </div>
             </div>
         </div>
-        
-    </div>
-    
-    <footer>
-        Terminal Academy - Aprende los comandos de Linux de manera interactiva <br><br> By: MARH 
+    </main>
+
+    <footer class="site-footer">
+        Terminal Academy · Aprende los comandos de Linux de manera interactiva
     </footer>
 
+    <script src="commands-data.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
