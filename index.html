@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="icon" href="assets/icon/icono.png" type="image/x-icon">
+    <link rel="icon" href="assets/icon/icono.png" type="image/png">
     <title>Linux Academy</title>
+    <meta name="description" content="Aprende comandos de Linux con retos por niveles y una terminal simulada en el navegador.">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -67,8 +68,8 @@
             <p class="author-line">By: Mayky</p>
         </section>
 
-        <div id="instructions-modal" class="modal hide">
-            <h3 class="modal-title">¿Cómo funciona?</h3>
+        <div id="instructions-modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+            <h3 class="modal-title" id="instructions-title">¿Cómo funciona?</h3>
             <div class="modal-content">
                 <p>Esta aplicación te ayuda a aprender Linux de forma práctica y visual:</p>
                 <ol class="instructions-list">
@@ -77,15 +78,15 @@
                     <li>Consulta la pista si lo necesitas y revisa el feedback tras cada intento.</li>
                     <li>Completa todos los ejercicios de un nivel para obtener su FLAG.</li>
                     <li>Usa la FLAG para desbloquear el siguiente nivel.</li>
-                    <li>Exporta tu progreso a un archivo JSON firmado para guardarlo e impórtalo después en este mismo navegador para continuar donde lo dejaste.</li>
+                    <li>Exporta tu progreso a un archivo e impórtalo después, en este u otro navegador, para continuar donde lo dejaste.</li>
                 </ol>
                 <p>Puedes usar <strong>help</strong> para ver ayuda y <strong>clear</strong> para limpiar la terminal.</p>
             </div>
             <button class="modal-btn" id="close-instructions">Entendido</button>
         </div>
 
-        <div id="commands-list-modal" class="modal hide">
-            <h3 class="modal-title">Mapa de comandos</h3>
+        <div id="commands-list-modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="commands-title">
+            <h3 class="modal-title" id="commands-title">Mapa de comandos</h3>
             <div class="modal-content">
                 <div id="command-list-content"></div>
             </div>
@@ -178,7 +179,7 @@
                         <p class="hint-text" id="hint-text"></p>
                     </div>
 
-                    <div id="feedback-panel" class="feedback-panel info">
+                    <div id="feedback-panel" class="feedback-panel info" role="status">
                         Escribe el comando en la terminal para completar el reto actual.
                     </div>
 
@@ -197,19 +198,19 @@
                         <span class="terminal-label">Simulador Linux</span>
                     </div>
                     <div class="terminal-container">
-                        <div class="terminal-output" id="terminal-output"></div>
+                        <div class="terminal-output" id="terminal-output" role="log"></div>
                         <div class="terminal-input-line">
                             <span class="prompt" id="prompt">usuario@linux:~$</span>
-                            <input type="text" id="terminal-input" autofocus>
+                            <input type="text" id="terminal-input" aria-label="Escribe un comando" autocomplete="off" autocapitalize="off" spellcheck="false">
                         </div>
                     </div>
                 </section>
             </div>
 
-            <div id="reset-modal" class="hide">
+            <div id="reset-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="reset-title">
                 <div class="overlay"></div>
                 <div class="flag-input-container">
-                    <h3>Reiniciar progreso</h3>
+                    <h3 id="reset-title">Reiniciar progreso</h3>
                     <p>Se borrarán los comandos completados, niveles desbloqueados y flags guardadas.</p>
                     <div id="reset-message" class="flag-msg hide"></div>
                     <div class="flag-btns">
@@ -219,12 +220,12 @@
                 </div>
             </div>
 
-            <div id="flag-modal" class="hide">
+            <div id="flag-modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="flag-title">
                 <div class="overlay"></div>
                 <div class="flag-input-container">
-                    <h3>Insertar FLAG</h3>
+                    <h3 id="flag-title">Insertar FLAG</h3>
                     <p>Introduce la FLAG del nivel actual para desbloquear el siguiente nivel.</p>
-                    <input type="text" id="flag-input" class="flag-input" placeholder="FLAG_XXXXX">
+                    <input type="text" id="flag-input" class="flag-input" placeholder="FLAG_XXXXX" aria-label="FLAG" autocomplete="off" spellcheck="false">
                     <div id="flag-message" class="flag-msg hide"></div>
                     <div class="flag-btns">
                         <button class="close-btn" id="close-flag-btn">Cancelar</button>
@@ -240,6 +241,7 @@
     </footer>
 
     <script src="commands-data.js"></script>
+    <script src="progress.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

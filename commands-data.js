@@ -1,4 +1,4 @@
-window.LinuxAcademyData = (() => {
+globalThis.LinuxAcademyData = (() => {
     function generateFlag() {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         let flag = 'FLAG_';
@@ -30,9 +30,7 @@ window.LinuxAcademyData = (() => {
             task: "Cambia al directorio 'documentos'.",
             expectedCmd: /^cd\s+documentos\/?$/,
             output: "",
-            onSuccess: function() {
-                document.getElementById('prompt').textContent = "usuario@linux:~/documentos$";
-            },
+            promptAfter: "usuario@linux:~/documentos$",
             hint: "Escribe 'cd documentos' y presiona Enter."
         },
         {
@@ -41,7 +39,9 @@ window.LinuxAcademyData = (() => {
             description: "Muestra la ruta completa del directorio actual.",
             task: "Muestra tu directorio actual.",
             expectedCmd: /^pwd$/,
-            output: "/home/usuario",
+            output: "/home/usuario/documentos",
+            prompt: "usuario@linux:~/documentos$",
+            leave: "cd",
             hint: "Escribe 'pwd' y presiona Enter."
         },
         {
@@ -49,7 +49,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: echo",
             description: "Muestra texto o variables en la terminal.",
             task: "Muestra el texto 'Hola Mundo'.",
-            expectedCmd: /^echo\s+"?Hola Mundo"?$/,
+            expectedCmd: /^echo\s+(["']?)Hola Mundo\1$/,
             output: "Hola Mundo",
             hint: "Escribe 'echo \"Hola Mundo\"' y presiona Enter."
         },
@@ -94,7 +94,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: mkdir",
             description: "Crea nuevos directorios.",
             task: "Crea el directorio 'proyectos'.",
-            expectedCmd: /^mkdir\s+proyectos$/,
+            expectedCmd: /^mkdir\s+(-p\s+)?proyectos\/?$/,
             output: "",
             hint: "Escribe 'mkdir proyectos' y presiona Enter."
         },
@@ -103,7 +103,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: rmdir",
             description: "Elimina directorios vacíos.",
             task: "Elimina el directorio vacío 'temporal'.",
-            expectedCmd: /^rmdir\s+temporal$/,
+            expectedCmd: /^rmdir\s+temporal\/?$/,
             output: "",
             hint: "Escribe 'rmdir temporal' y presiona Enter."
         },
@@ -175,7 +175,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: du",
             description: "Muestra el uso de espacio de archivos/directorios.",
             task: "Muestra el tamaño del directorio 'documentos'.",
-            expectedCmd: /^du\s+-sh\s+documentos$/,
+            expectedCmd: /^du\s+-(sh|hs)\s+documentos\/?$/,
             output: "4.0K    documentos",
             hint: "Escribe 'du -sh documentos' y presiona Enter."
         },
@@ -212,17 +212,17 @@ window.LinuxAcademyData = (() => {
             description: "Muestra procesos en tiempo real.",
             task: "Abre el monitor de procesos.",
             expectedCmd: /^top$/,
-            output: "top - 14:32:45 up 2 days,  3:47,  2 users,  load average: 0.08, 0.09, 0.05\ntasks: 210 total,   1 running, 209 sleeping,   0 stopped,   0 zombie\n%Cpu(s):  1.0 us,  0.3 sy,  0.0 ni, 98.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st",
+            output: "top - 14:32:45 up 2 days,  3:47,  2 users,  load average: 0.08, 0.09, 0.05\nTasks: 210 total,   1 running, 209 sleeping,   0 stopped,   0 zombie\n%Cpu(s):  1.0 us,  0.3 sy,  0.0 ni, 98.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st",
             hint: "Escribe 'top' y presiona Enter."
         },
         {
             command: "ps",
             title: "Comando: ps",
             description: "Muestra los procesos activos.",
-            task: "Muestra todos tus procesos.",
-            expectedCmd: /^ps\s+-aux$/,
+            task: "Muestra los procesos de todos los usuarios.",
+            expectedCmd: /^ps\s+-?aux$/,
             output: "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         1  0.0  0.0 168020 11500 ?        Ss   Aug14   0:03 /sbin/init splash\nroot         2  0.0  0.0      0     0 ?        S    Aug14   0:00 [kthreadd]",
-            hint: "Escribe 'ps -aux' y presiona Enter."
+            hint: "Escribe 'ps aux' y presiona Enter."
         }
     ],
     intermediate: [
@@ -231,7 +231,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: chmod",
             description: "Cambia los permisos de archivos/directorios.",
             task: "Da permisos de ejecución (x) al archivo 'script.sh'.",
-            expectedCmd: /^chmod\s+[+]?[x]\s+script\.sh$/,
+            expectedCmd: /^chmod\s+([ugoa]*\+x|7[57]5|7[05]0)\s+script\.sh$/,
             output: "",
             hint: "Escribe 'chmod +x script.sh' y presiona Enter."
         },
@@ -240,16 +240,16 @@ window.LinuxAcademyData = (() => {
             title: "Comando: chown",
             description: "Cambia el propietario y grupo de archivos/directorios.",
             task: "Cambia el propietario de 'archivo.txt' a 'usuario2' y grupo a 'developers'.",
-            expectedCmd: /^chown\s+usuario2:developers\s+archivo\.txt$/,
+            expectedCmd: /^sudo\s+chown\s+usuario2:developers\s+archivo\.txt$/,
             output: "",
-            hint: "Escribe 'chown usuario2:developers archivo.txt' y presiona Enter."
+            hint: "Escribe 'sudo chown usuario2:developers archivo.txt' y presiona Enter."
         },
         {
             command: "find",
             title: "Comando: find",
             description: "Busca archivos/directorios en el sistema de archivos.",
             task: "Busca todos los archivos .txt en el directorio actual.",
-            expectedCmd: /^find\s+\.\s+-name\s+"\*\.txt"$/,
+            expectedCmd: /^find\s+\.\/?\s+(-type\s+f\s+)?-name\s+(["'])\*\.txt\2$/,
             output: "./documento.txt\n./notas.txt",
             hint: "Escribe 'find . -name \"*.txt\"' y presiona Enter."
         },
@@ -267,16 +267,16 @@ window.LinuxAcademyData = (() => {
             title: "Comando: grep",
             description: "Busca patrones de texto en archivos.",
             task: "Busca la palabra 'error' en el archivo 'log.txt'.",
-            expectedCmd: /^grep\s+"error"\s+log\.txt$/,
-            output: "2023-01-15 10:30:22 [ERROR] Connection failed",
+            expectedCmd: /^grep\s+(-[in]+\s+)?(["']?)error\2\s+log\.txt$/,
+            output: "2023-01-15 10:30:22 [ERROR] Connection error: timeout",
             hint: "Escribe 'grep \"error\" log.txt' y presiona Enter."
         },
         {
             command: "tar",
             title: "Comando: tar",
-            description: "Comprime/descomprime archivos en formato .tar.",
-            task: "Comprime el directorio 'documentos' en 'backup.tar'.",
-            expectedCmd: /^tar\s+-cvf\s+backup\.tar\s+documentos$/,
+            description: "Reúne varios archivos en uno solo (.tar) o los extrae. Por sí solo no comprime.",
+            task: "Empaqueta el directorio 'documentos' en 'backup.tar'.",
+            expectedCmd: /^tar\s+-?cv?f\s+backup\.tar\s+documentos\/?$/,
             output: "documentos/\ndocumentos/archivo1.txt",
             hint: "Escribe 'tar -cvf backup.tar documentos' y presiona Enter."
         },
@@ -303,7 +303,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: zip",
             description: "Comprime archivos en formato .zip.",
             task: "Comprime 'documentos' en 'docs.zip'.",
-            expectedCmd: /^zip\s+-r\s+docs\.zip\s+documentos$/,
+            expectedCmd: /^zip\s+-r\s+docs(\.zip)?\s+documentos\/?$/,
             output: "adding: documentos/ (stored 0%)\nadding: documentos/archivo1.txt (stored 0%)",
             hint: "Escribe 'zip -r docs.zip documentos' y presiona Enter."
         },
@@ -321,7 +321,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: kill",
             description: "Termina procesos por ID de proceso (PID).",
             task: "Termina el proceso con PID 1234.",
-            expectedCmd: /^kill\s+1234$/,
+            expectedCmd: /^kill\s+(-(9|15|KILL|TERM|SIGKILL|SIGTERM)\s+)?1234$/,
             output: "",
             hint: "Escribe 'kill 1234' y presiona Enter."
         },
@@ -339,7 +339,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: xargs",
             description: "Ejecuta comandos con argumentos desde la entrada estándar.",
             task: "Elimina todos los archivos listados en 'archivos_a_borrar.txt'.",
-            expectedCmd: /^cat\s+archivos_a_borrar\.txt\s+\|\s+xargs\s+rm$/,
+            expectedCmd: /^(cat\s+archivos_a_borrar\.txt\s*\|\s*xargs\s+rm|xargs\s+rm\s*<\s*archivos_a_borrar\.txt)$/,
             output: "",
             hint: "Escribe 'cat archivos_a_borrar.txt | xargs rm' y presiona Enter."
         },
@@ -375,7 +375,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: alias",
             description: "Crea atajos para comandos.",
             task: "Crea un alias 'll' para 'ls -la'.",
-            expectedCmd: /^alias\s+ll\s*=\s*'ls\s+-la'$/,
+            expectedCmd: /^alias\s+ll=(["'])ls\s+-(la|al)\1$/,
             output: "",
             hint: "Escribe 'alias ll='ls -la'' y presiona Enter."
         },
@@ -402,7 +402,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: head",
             description: "Muestra las primeras líneas de un archivo.",
             task: "Muestra las primeras 10 líneas de 'log.txt'.",
-            expectedCmd: /^head\s+-n\s+10\s+log\.txt$/,
+            expectedCmd: /^head\s+((-n\s*|-)10\s+)?log\.txt$/,
             output: "2023-01-15 10:30:22 [INFO] Starting service\n2023-01-15 10:30:25 [INFO] Loading configuration\n...",
             hint: "Escribe 'head -n 10 log.txt' y presiona Enter."
         },
@@ -411,7 +411,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: tail",
             description: "Muestra las últimas líneas de un archivo.",
             task: "Muestra las últimas 5 líneas de 'log.txt'.",
-            expectedCmd: /^tail\s+-n\s+5\s+log\.txt$/,
+            expectedCmd: /^tail\s+(-n\s*|-)5\s+log\.txt$/,
             output: "2023-01-15 10:45:00 [INFO] New connection\n2023-01-15 10:45:30 [INFO] Closing connection",
             hint: "Escribe 'tail -n 5 log.txt' y presiona Enter."
         },
@@ -438,9 +438,9 @@ window.LinuxAcademyData = (() => {
             title: "Comando: umount",
             description: "Desmonta sistemas de archivos.",
             task: "Desmonta el dispositivo '/dev/sdb1'.",
-            expectedCmd: /^umount\s+\/dev\/sdb1$/,
+            expectedCmd: /^sudo\s+umount\s+\/dev\/sdb1$/,
             output: "",
-            hint: "Escribe 'umount /dev/sdb1' y presiona Enter."
+            hint: "Escribe 'sudo umount /dev/sdb1' y presiona Enter."
         },
         {
             command: "lsblk",
@@ -474,8 +474,8 @@ window.LinuxAcademyData = (() => {
             title: "Comando: systemctl",
             description: "Controla servicios del sistema (systemd).",
             task: "Verifica el estado del servicio 'nginx'.",
-            expectedCmd: /^systemctl\s+status\s+nginx$/,
-            output: "● nginx.service - A high performance web server and a reverse proxy server\n   Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)\n   Active: active (running) since Mon 2023-01-15 10:30:22 UTC; 1h ago",
+            expectedCmd: /^systemctl\s+status\s+nginx(\.service)?$/,
+            output: "● nginx.service - A high performance web server and a reverse proxy server\n   Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)\n   Active: active (running) since Sun 2023-01-15 10:30:22 UTC; 1h ago",
             hint: "Escribe 'systemctl status nginx' y presiona Enter."
         }
     ],
@@ -485,8 +485,8 @@ window.LinuxAcademyData = (() => {
             title: "Comando: journalctl",
             description: "Visualiza y gestiona logs del sistema (systemd).",
             task: "Muestra los logs del servicio 'nginx' de hoy.",
-            expectedCmd: /^journalctl\s+-u\s+nginx\s+--since\s+today$/,
-            output: "-- Logs begin at Mon 2023-01-15 10:30:22 UTC, end at Mon 2023-01-15 15:45:10 UTC. --\nJan 15 10:30:22 server systemd[1]: Starting A high performance web server...",
+            expectedCmd: /^journalctl\s+(-u\s*nginx(\.service)?\s+(--since[\s=]|-S\s+)(["']?)today\4|(--since[\s=]|-S\s+)(["']?)today\6\s+-u\s*nginx(\.service)?)$/,
+            output: "-- Logs begin at Sun 2023-01-15 10:30:22 UTC, end at Sun 2023-01-15 15:45:10 UTC. --\nJan 15 10:30:22 server systemd[1]: Starting A high performance web server...",
             hint: "Escribe 'journalctl -u nginx --since today' y presiona Enter."
         },
         {
@@ -494,7 +494,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: systemctl (avanzado)",
             description: "Gestiona servicios, unidades y el estado del sistema.",
             task: "Reinicia el servicio 'nginx'.",
-            expectedCmd: /^sudo\s+systemctl\s+restart\s+nginx$/,
+            expectedCmd: /^sudo\s+systemctl\s+restart\s+nginx(\.service)?$/,
             output: "",
             hint: "Escribe 'sudo systemctl restart nginx' y presiona Enter."
         },
@@ -511,19 +511,19 @@ window.LinuxAcademyData = (() => {
             command: "ss",
             title: "Comando: ss",
             description: "Muestra estadísticas de sockets (conexiones de red).",
-            task: "Muestra todas las conexiones TCP establecidas.",
-            expectedCmd: /^ss\s+-tuln$/,
-            output: "Netid  State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\ntcp    ESTAB  0      0      192.168.1.100:22      192.168.1.1:54322",
+            task: "Muestra los puertos TCP y UDP que están a la escucha.",
+            expectedCmd: /^ss\s+-(?=[tuln]*t)(?=[tuln]*u)(?=[tuln]*l)[tuln]+$/,
+            output: "Netid  State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nudp    UNCONN 0      0      127.0.0.53%lo:53     0.0.0.0:*\ntcp    LISTEN 0      128    0.0.0.0:22           0.0.0.0:*",
             hint: "Escribe 'ss -tuln' y presiona Enter."
         },
         {
             command: "netstat",
             title: "Comando: netstat",
             description: "Muestra conexiones de red (obsoleto, usar ss).",
-            task: "Muestra todas las conexiones activas.",
-            expectedCmd: /^netstat\s+-tulnp$/,
-            output: "Active Internet connections (only servers)\nProto Recv-Q Send-Q Local Address  Foreign Address State  PID/Program name",
-            hint: "Escribe 'netstat -tulnp' y presiona Enter."
+            task: "Muestra los puertos a la escucha y el programa que usa cada uno.",
+            expectedCmd: /^sudo\s+netstat\s+-(?=[tulnp]*t)(?=[tulnp]*u)(?=[tulnp]*l)(?=[tulnp]*p)[tulnp]+$/,
+            output: "Active Internet connections (only servers)\nProto Recv-Q Send-Q Local Address  Foreign Address State   PID/Program name\ntcp   0      0      0.0.0.0:22     0.0.0.0:*       LISTEN  812/sshd",
+            hint: "Escribe 'sudo netstat -tulnp' y presiona Enter."
         },
         {
             command: "iptables",
@@ -548,7 +548,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: ip",
             description: "Administra interfaces de red (reemplazo de ifconfig).",
             task: "Muestra información de todas las interfaces de red.",
-            expectedCmd: /^ip\s+a$/,
+            expectedCmd: /^ip\s+(a|ad|addr|address)(\s+show)?$/,
             output: "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default",
             hint: "Escribe 'ip a' y presiona Enter."
         },
@@ -575,7 +575,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: usermod",
             description: "Modifica propiedades de usuario.",
             task: "Añade 'nuevousuario' al grupo 'sudo'.",
-            expectedCmd: /^sudo\s+usermod\s+-aG\s+sudo\s+nuevousuario$/,
+            expectedCmd: /^sudo\s+usermod\s+(-aG|-a\s+-G)\s+sudo\s+nuevousuario$/,
             output: "",
             hint: "Escribe 'sudo usermod -aG sudo nuevousuario' y presiona Enter."
         },
@@ -620,11 +620,10 @@ window.LinuxAcademyData = (() => {
             title: "Comando: su",
             description: "Cambia al usuario root.",
             task: "Cambia al usuario root.",
-            expectedCmd: /^su\s*$/,
+            expectedCmd: /^su(\s+-l?)?(\s+root)?$/,
             output: "Password: ",
-            onSuccess: function() {
-                document.getElementById('prompt').textContent = "root@hostname:#";
-            },
+            promptAfter: "root@linux:/home/usuario#",
+            leave: "exit",
             hint: "Escribe 'su' y presiona Enter, luego ingresa la contraseña de root."
         },
         {
@@ -668,7 +667,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: tmux",
             description: "Multiplexor de terminal moderno.",
             task: "Inicia una nueva sesión de tmux.",
-            expectedCmd: /^tmux$/,
+            expectedCmd: /^tmux(\s+new(-session)?)?$/,
             output: "",
             hint: "Escribe 'tmux' y presiona Enter."
         },
@@ -677,7 +676,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: nc (netcat)",
             description: "Herramienta de red versátil.",
             task: "Escucha en el puerto 8080.",
-            expectedCmd: /^nc\s+-l\s+8080$/,
+            expectedCmd: /^nc\s+-[lvn]*l[lvn]*(p\s*|\s+-p\s*|\s+)8080$/,
             output: "",
             hint: "Escribe 'nc -l 8080' y presiona Enter."
         },
@@ -706,9 +705,8 @@ window.LinuxAcademyData = (() => {
             task: "Conéctate a 'servidor' como 'usuario'.",
             expectedCmd: /^ssh\s+usuario@servidor$/,
             output: "The authenticity of host 'servidor (192.168.1.100)' can't be established...\nusuario@servidor's password: ",
-            onSuccess: function() {
-                document.getElementById('prompt').textContent = "usuario@servidor:~$";
-            },
+            promptAfter: "usuario@servidor:~$",
+            leave: "exit",
             hint: "Escribe 'ssh usuario@servidor' y presiona Enter."
         },
         {
@@ -726,7 +724,7 @@ window.LinuxAcademyData = (() => {
             description: "Lista atributos de archivos en sistemas ext2/3/4.",
             task: "Muestra atributos de 'archivo.txt'.",
             expectedCmd: /^lsattr\s+archivo\.txt$/,
-            output: "----i--------e-- archivo.txt",
+            output: "--------------e------- archivo.txt",
             hint: "Escribe 'lsattr archivo.txt' y presiona Enter."
         },
         {
@@ -797,7 +795,7 @@ window.LinuxAcademyData = (() => {
             title: "Comando: mkfs",
             description: "Crea sistemas de archivos en particiones.",
             task: "Crea un sistema ext4 en '/dev/sdb1'.",
-            expectedCmd: /^sudo\s+mkfs\.ext4\s+\/dev\/sdb1$/,
+            expectedCmd: /^sudo\s+mkfs(\.ext4|\s+-t\s+ext4)\s+\/dev\/sdb1$/,
             output: "mke2fs 1.45.5 (07-Jan-2020)\nCreating filesystem with 2621440 4k blocks and 655360 inodes",
             hint: "Escribe 'sudo mkfs.ext4 /dev/sdb1' y presiona Enter."
         }
@@ -825,9 +823,21 @@ window.LinuxAcademyData = (() => {
         };
     }
 
+    // Comprueba una respuesta. 'needsSudo' indica que solo faltaba sudo.
+    function checkAnswer(command, input) {
+        const answer = input.trim();
+        // Poner sudo de más no es un error, salvo en estos: son órdenes internas de bash o cambian el resultado.
+        const sudoAllowed = !['cd', 'exit', 'history', 'alias', 'whoami'].includes(command.command);
+        const correct = command.expectedCmd.test(answer)
+            || (sudoAllowed && command.expectedCmd.test(answer.replace(/^sudo\s+/, '')));
+        const needsSudo = !correct && command.expectedCmd.test(`sudo ${answer}`);
+        return { correct, needsSudo };
+    }
+
     return {
         LEVEL_ORDER,
         commandData,
+        checkAnswer,
         createLevelsConfig,
         generateFlag
     };

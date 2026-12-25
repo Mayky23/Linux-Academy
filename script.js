@@ -1,15 +1,17 @@
-const { LEVEL_ORDER, commandData, createLevelsConfig, generateFlag } = window.LinuxAcademyData;
+const { LEVEL_ORDER, commandData, checkAnswer, createLevelsConfig, generateFlag } = globalThis.LinuxAcademyData;
+const { normalizeProgress, parseBackup } = globalThis.LinuxAcademyProgress;
 
 const STORAGE_KEY = 'linuxTerminalProgress';
-const SIGNING_KEY_STORAGE = 'linuxTerminalSigningKey';
+const DEFAULT_PROMPT = 'usuario@linux:~$';
+const NEXT_COMMAND_DELAY = 700;
 const LEVELS_CONFIG = createLevelsConfig();
-const textEncoder = new TextEncoder();
 
 const state = {
     currentLevel: 'basic',
     currentCommandIndex: 0,
     commandHistory: [],
     historyIndex: -1,
+    nextCommandTimer: null,
     completedCommands: {
         basic: [],
         intermediate: [],
@@ -24,11 +26,12 @@ const elements = {};
 document.addEventListener('DOMContentLoaded', () => {
     cacheDom();
     bindEvents();
-    loadProgress();
+    const isFirstVisit = !loadProgress();
 
-    setTimeout(() => {
-        elements.instructionsModal.classList.remove('hide');
-    }, 400);
+    // Las instrucciones solo se abren solas la primera vez.
+    if (isFirstVisit) {
+        setTimeout(() => showModal(elements.instructionsModal, elements.closeInstructions), 400);
+    }
 });
 
 function cacheDom() {
@@ -50,7 +53,7 @@ function cacheDom() {
 
 function bindEvents() {
     elements.startBtn.addEventListener('click', startApp);
-    elements.openInstructionsBtn.addEventListener('click', () => elements.instructionsModal.classList.remove('hide'));
+    elements.openInstructionsBtn.addEventListener('click', () => showModal(elements.instructionsModal, elements.closeInstructions));
     elements.terminalInput.addEventListener('keydown', handleTerminalInput);
     elements.hintBtn.addEventListener('click', toggleHint);
     elements.submitFlagBtn.addEventListener('click', showFlagModal);
@@ -65,6 +68,30 @@ function bindEvents() {
     elements.exportProgressBtn.addEventListener('click', exportProgress);
     elements.importProgressBtn.addEventListener('click', () => elements.importProgressInput.click());
     elements.importProgressInput.addEventListener('change', importProgress);
+    elements.flagInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            verifyFlag();
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeOpenModal();
+        }
+    });
+}
+
+function showModal(modal, focusElement) {
+    modal.classList.remove('hide');
+    focusElement?.focus();
+}
+
+function closeOpenModal() {
+    [
+        [elements.flagModal, hideFlagModal],
+        [elements.resetModal, hideResetModal],
+        [elements.commandsListModal, hideCommandsList],
+        [elements.instructionsModal, hideInstructions]
+    ].find(([modal]) => !modal.classList.contains('hide'))?.[1]();
 }
 
 function startApp() {
@@ -81,9 +108,9 @@ function startApp() {
 
 function initializeLevel(level) {
     const previousLevel = state.currentLevel;
+    cancelNextCommand();
     state.currentLevel = level;
     state.currentCommandIndex = getNextCommandIndex(level);
-    resetPromptForLevel(level);
     updateLevelSelector();
     showCurrentCommand();
     updateProgress();
@@ -123,7 +150,8 @@ function showCurrentCommand() {
     elements.commandExample.textContent = extractExampleFromHint(command.hint) || command.command;
     elements.levelBadge.textContent = `Nivel ${LEVELS_CONFIG[state.currentLevel].name}`;
     elements.lessonLevelTag.textContent = `Nivel ${LEVELS_CONFIG[state.currentLevel].name}`;
-    elements.hintContainer.classList.add('hide');
+    elements.prompt.textContent = command.prompt || DEFAULT_PROMPT;
+    hideHint();
 }
 
 function extractExampleFromHint(hint) {
@@ -145,6 +173,11 @@ function handleTerminalInput(event) {
     }
 
     if (event.key !== 'Enter') {
+        return;
+    }
+
+    // Mientras se carga el siguiente reto no se corrige nada: se comprobaría con el anterior.
+    if (state.nextCommandTimer) {
         return;
     }
 
@@ -211,9 +244,14 @@ function checkCommand(input) {
         return;
     }
 
-    if (!currentCommand.expectedCmd.test(input)) {
-        addToTerminalOutput(`Error: comando incorrecto.\n${currentCommand.hint}`);
-        setFeedback('error', 'Ese comando no coincide con el reto actual. Revisa la sintaxis sugerida o muestra la pista.');
+    const { correct, needsSudo } = checkAnswer(currentCommand, input);
+
+    if (!correct) {
+        addToTerminalOutput(needsSudo ? 'Error: permiso denegado.' : 'Error: comando incorrecto.');
+        addToTerminalOutput(currentCommand.hint);
+        setFeedback('error', needsSudo
+            ? 'La orden es correcta, pero necesita permisos de administrador: escribe sudo delante.'
+            : 'Ese comando no coincide con el reto actual. Revisa la sintaxis sugerida o muestra la pista.');
         return;
     }
 
@@ -221,8 +259,13 @@ function checkCommand(input) {
         addToTerminalOutput(currentCommand.output);
     }
 
-    if (currentCommand.onSuccess) {
-        currentCommand.onSuccess();
+    if (currentCommand.promptAfter) {
+        elements.prompt.textContent = currentCommand.promptAfter;
+    }
+
+    // Deja la terminal como la espera el siguiente reto, a la vista del alumno.
+    if (currentCommand.leave) {
+        addToTerminalOutput(`${elements.prompt.textContent} ${currentCommand.leave}`);
     }
 
     markCommandAsCompleted();
@@ -231,7 +274,9 @@ function checkCommand(input) {
     const totalCount = commandData[state.currentLevel].length;
     setFeedback('success', `Correcto. Has completado ${completedCount} de ${totalCount} comandos del nivel ${LEVELS_CONFIG[state.currentLevel].name}.`);
 
-    window.setTimeout(() => {
+    state.nextCommandTimer = window.setTimeout(() => {
+        state.nextCommandTimer = null;
+
         if (isLevelFinished(state.currentLevel)) {
             levelCompleted();
             return;
@@ -240,7 +285,12 @@ function checkCommand(input) {
         state.currentCommandIndex = getNextCommandIndex(state.currentLevel);
         showCurrentCommand();
         updateProgress();
-    }, 700);
+    }, NEXT_COMMAND_DELAY);
+}
+
+function cancelNextCommand() {
+    window.clearTimeout(state.nextCommandTimer);
+    state.nextCommandTimer = null;
 }
 
 function markCommandAsCompleted() {
@@ -303,15 +353,10 @@ function updateLevelSelector() {
 
         if (!state.unlockedLevels.includes(level)) {
             button.classList.add('locked');
+            button.disabled = true;
         }
 
-        button.addEventListener('click', () => {
-            if (!state.unlockedLevels.includes(level)) {
-                return;
-            }
-
-            initializeLevel(level);
-        });
+        button.addEventListener('click', () => initializeLevel(level));
 
         elements.levelSelector.appendChild(button);
     });
@@ -381,7 +426,13 @@ function updateNextUnlockMessage() {
 }
 
 function toggleHint() {
-    elements.hintContainer.classList.toggle('hide');
+    const isHidden = elements.hintContainer.classList.toggle('hide');
+    elements.hintBtn.textContent = isHidden ? 'Mostrar pista' : 'Ocultar pista';
+}
+
+function hideHint() {
+    elements.hintContainer.classList.add('hide');
+    elements.hintBtn.textContent = 'Mostrar pista';
 }
 
 function setFeedback(type, message) {
@@ -410,93 +461,7 @@ function showTerminalIntro(level) {
 }
 
 function showHelp() {
-    addToTerminalOutput('Comandos disponibles: help, clear');
-}
-
-function toBase64(bytes) {
-    let binary = '';
-
-    bytes.forEach((byte) => {
-        binary += String.fromCharCode(byte);
-    });
-
-    return btoa(binary);
-}
-
-function fromBase64(value) {
-    const binary = atob(value);
-    const bytes = new Uint8Array(binary.length);
-
-    for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-    }
-
-    return bytes;
-}
-
-function canonicalStringify(value) {
-    if (Array.isArray(value)) {
-        return `[${value.map(canonicalStringify).join(',')}]`;
-    }
-
-    if (value && typeof value === 'object') {
-        return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalStringify(value[key])}`).join(',')}}`;
-    }
-
-    return JSON.stringify(value);
-}
-
-async function getSigningKey() {
-    let storedKey = localStorage.getItem(SIGNING_KEY_STORAGE);
-
-    if (!storedKey) {
-        const rawKey = new Uint8Array(32);
-        crypto.getRandomValues(rawKey);
-        storedKey = toBase64(rawKey);
-        localStorage.setItem(SIGNING_KEY_STORAGE, storedKey);
-    }
-
-    return crypto.subtle.importKey(
-        'raw',
-        fromBase64(storedKey),
-        { name: 'HMAC', hash: 'SHA-256' },
-        false,
-        ['sign', 'verify']
-    );
-}
-
-async function signPayload(payload) {
-    const signingKey = await getSigningKey();
-    const payloadString = canonicalStringify(payload);
-    const signature = await crypto.subtle.sign('HMAC', signingKey, textEncoder.encode(payloadString));
-
-    return {
-        payload,
-        signature: toBase64(new Uint8Array(signature))
-    };
-}
-
-async function verifySignedPayload(fileContent) {
-    const parsed = JSON.parse(fileContent);
-
-    if (!parsed || typeof parsed !== 'object' || !parsed.payload || !parsed.signature) {
-        throw new Error('El archivo no tiene un formato de backup válido');
-    }
-
-    const signingKey = await getSigningKey();
-    const payloadString = canonicalStringify(parsed.payload);
-    const isValid = await crypto.subtle.verify(
-        'HMAC',
-        signingKey,
-        fromBase64(parsed.signature),
-        textEncoder.encode(payloadString)
-    );
-
-    if (!isValid) {
-        throw new Error('El archivo ha sido modificado o no pertenece a este navegador');
-    }
-
-    return parsed.payload;
+    addToTerminalOutput('help   muestra esta ayuda\nclear  limpia la terminal\nFlechas arriba y abajo: comandos anteriores');
 }
 
 function getProgressSnapshot() {
@@ -519,24 +484,8 @@ function getProgressSnapshot() {
     };
 }
 
-function deriveUnlockedLevelsFromProgress(earnedLevelFlags) {
-    const unlockedLevels = ['basic'];
-
-    if (earnedLevelFlags.basic) {
-        unlockedLevels.push('intermediate');
-    }
-
-    if (earnedLevelFlags.intermediate) {
-        unlockedLevels.push('advanced');
-    }
-
-    return unlockedLevels;
-}
-
-async function exportProgress() {
-    const progress = getProgressSnapshot();
-    const signedBackup = await signPayload(progress);
-    const blob = new Blob([JSON.stringify(signedBackup, null, 2)], { type: 'application/json' });
+function exportProgress() {
+    const blob = new Blob([JSON.stringify(getProgressSnapshot(), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     const date = new Date().toISOString().slice(0, 10);
@@ -548,74 +497,43 @@ async function exportProgress() {
     link.remove();
     URL.revokeObjectURL(url);
 
-    setFeedback('success', 'Progreso exportado correctamente. El archivo queda protegido frente a ediciones manuales y sirve para este navegador.');
+    setFeedback('success', 'Progreso exportado. Puedes importar el archivo en este o en cualquier otro navegador.');
 }
 
-function importProgress(event) {
+async function importProgress(event) {
     const [file] = event.target.files || [];
     if (!file) {
         return;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = async () => {
-        try {
-            const progress = await verifySignedPayload(reader.result);
-            applyImportedProgress(progress);
-            saveProgress();
-            clearTerminal();
-            initializeLevel(state.currentLevel);
-            addToTerminalOutput('Progreso importado correctamente.');
-            setFeedback('success', 'Progreso restaurado. Si el archivo hubiera sido editado, la importación se habría rechazado.');
-        } catch (error) {
-            console.error('Error importando progreso:', error);
-            setFeedback('error', error.message || 'No se pudo importar el archivo de progreso.');
-        } finally {
-            elements.importProgressInput.value = '';
-        }
-    };
-
-    reader.onerror = () => {
-        setFeedback('error', 'No se pudo leer el archivo seleccionado.');
+    try {
+        applyProgress(parseBackup(await file.text()));
+        saveProgress();
+        clearTerminal();
+        initializeLevel(state.currentLevel);
+        addToTerminalOutput('Progreso importado correctamente.');
+        setFeedback('success', 'Progreso restaurado.');
+    } catch (error) {
+        console.error('Error importando progreso:', error);
+        setFeedback('error', error.message || 'No se pudo importar el archivo de progreso.');
+    } finally {
         elements.importProgressInput.value = '';
-    };
-
-    reader.readAsText(file);
+    }
 }
 
-function applyImportedProgress(progress) {
-    if (!progress || typeof progress !== 'object') {
-        throw new Error('Formato de progreso inválido');
-    }
+function applyProgress(progress) {
+    state.currentLevel = progress.currentLevel;
+    state.completedCommands = progress.completedCommands;
+    state.unlockedLevels = progress.unlockedLevels;
+    state.earnedFlags = progress.earnedFlags;
 
-    const levelFlags = progress.levelFlags;
-    if (!levelFlags || typeof levelFlags !== 'object') {
-        throw new Error('Falta la estructura de flags del progreso');
-    }
-
-    state.completedCommands = normalizeCompleted(progress.completedCommands);
-
-    LEVELS_CONFIG.basic.flag = levelFlags.basic || generateFlag();
-    LEVELS_CONFIG.intermediate.flag = levelFlags.intermediate || generateFlag();
-    LEVELS_CONFIG.advanced.flag = levelFlags.advanced || generateFlag();
-
-    const trustedEarnedFlags = LEVEL_ORDER
-        .filter((level) => state.completedCommands[level].length >= commandData[level].length && levelFlags[level])
-        .map((level) => levelFlags[level]);
-
-    state.earnedFlags = trustedEarnedFlags;
-    state.unlockedLevels = deriveUnlockedLevelsFromProgress(levelFlags);
-    state.currentLevel = LEVEL_ORDER.includes(progress.currentLevel) ? progress.currentLevel : 'basic';
-
-    if (!state.unlockedLevels.includes(state.currentLevel)) {
-        state.currentLevel = 'basic';
-    }
+    LEVEL_ORDER.forEach((level) => {
+        LEVELS_CONFIG[level].flag = progress.levelFlags[level] || generateFlag();
+    });
 }
 
 function showFlagModal() {
-    elements.flagModal.classList.remove('hide');
-    elements.flagInput.focus();
+    showModal(elements.flagModal, elements.flagInput);
 }
 
 function hideFlagModal() {
@@ -630,7 +548,7 @@ function verifyFlag() {
     const currentIndex = LEVEL_ORDER.indexOf(state.currentLevel);
 
     if (currentIndex === LEVEL_ORDER.length - 1) {
-        elements.flagMessage.textContent = 'Has completado todos los niveles. No hay más desbloqueos pendientes.';
+        elements.flagMessage.textContent = 'Este es el último nivel: no hay ninguno más que desbloquear.';
         elements.flagMessage.className = 'flag-msg success';
         elements.flagMessage.classList.remove('hide');
         return;
@@ -691,7 +609,7 @@ function showCommandsList() {
 
     content += '</div>';
     elements.commandListContent.innerHTML = content;
-    elements.commandsListModal.classList.remove('hide');
+    showModal(elements.commandsListModal, elements.closeCommandsList);
 }
 
 function hideCommandsList() {
@@ -704,66 +622,38 @@ function hideInstructions() {
 }
 
 function saveProgress() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(getProgressSnapshot()));
-}
-
-function loadProgress() {
     try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) {
-            initializeDefaultProgress();
-            return;
-        }
-
-        const progress = JSON.parse(saved);
-        state.currentLevel = progress.currentLevel || 'basic';
-        state.completedCommands = normalizeCompleted(progress.completedCommands);
-        state.unlockedLevels = normalizeUnlocked(progress.unlockedLevels);
-        state.earnedFlags = Array.isArray(progress.earnedFlags) ? progress.earnedFlags : [];
-
-        LEVELS_CONFIG.basic.flag = progress.levelFlags?.basic || generateFlag();
-        LEVELS_CONFIG.intermediate.flag = progress.levelFlags?.intermediate || generateFlag();
-        LEVELS_CONFIG.advanced.flag = progress.levelFlags?.advanced || generateFlag();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getProgressSnapshot()));
     } catch (error) {
-        console.error('Error cargando progreso:', error);
-        initializeDefaultProgress();
+        // Navegación privada o almacenamiento lleno: se puede seguir practicando.
+        console.error('Error guardando progreso:', error);
     }
 }
 
-function normalizeCompleted(completed) {
-    return {
-        basic: Array.isArray(completed?.basic) ? completed.basic : [],
-        intermediate: Array.isArray(completed?.intermediate) ? completed.intermediate : [],
-        advanced: Array.isArray(completed?.advanced) ? completed.advanced : []
-    };
-}
+// Devuelve false si no había nada guardado.
+function loadProgress() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            applyProgress(normalizeProgress(JSON.parse(saved)));
+            return true;
+        }
+    } catch (error) {
+        console.error('Error cargando progreso:', error);
+    }
 
-function normalizeUnlocked(unlocked) {
-    const base = Array.isArray(unlocked) && unlocked.length ? unlocked : ['basic'];
-    return base.includes('basic') ? base : ['basic', ...base];
+    initializeDefaultProgress();
+    return false;
 }
 
 function initializeDefaultProgress() {
-    state.currentLevel = 'basic';
-    state.currentCommandIndex = 0;
-    state.completedCommands = {
-        basic: [],
-        intermediate: [],
-        advanced: []
-    };
-    state.unlockedLevels = ['basic'];
-    state.earnedFlags = [];
-
-    LEVELS_CONFIG.basic.flag = LEVELS_CONFIG.basic.flag || generateFlag();
-    LEVELS_CONFIG.intermediate.flag = LEVELS_CONFIG.intermediate.flag || generateFlag();
-    LEVELS_CONFIG.advanced.flag = LEVELS_CONFIG.advanced.flag || generateFlag();
-
+    applyProgress(normalizeProgress({}));
     saveProgress();
 }
 
 function showResetModal() {
-    elements.resetModal.classList.remove('hide');
     elements.resetMessage.classList.add('hide');
+    showModal(elements.resetModal, elements.cancelResetBtn);
 }
 
 function hideResetModal() {
@@ -771,23 +661,8 @@ function hideResetModal() {
 }
 
 function confirmReset() {
-    localStorage.removeItem(STORAGE_KEY);
-
-    state.currentLevel = 'basic';
-    state.currentCommandIndex = 0;
-    state.completedCommands = {
-        basic: [],
-        intermediate: [],
-        advanced: []
-    };
-    state.unlockedLevels = ['basic'];
-    state.earnedFlags = [];
-
-    LEVELS_CONFIG.basic.flag = generateFlag();
-    LEVELS_CONFIG.intermediate.flag = generateFlag();
-    LEVELS_CONFIG.advanced.flag = generateFlag();
-
-    saveProgress();
+    cancelNextCommand();
+    initializeDefaultProgress();
 
     elements.resetMessage.textContent = 'Progreso reiniciado correctamente.';
     elements.resetMessage.className = 'flag-msg success';
@@ -796,17 +671,6 @@ function confirmReset() {
     window.setTimeout(() => {
         hideResetModal();
         clearTerminal();
-        updateLevelSelector();
         initializeLevel('basic');
     }, 900);
-}
-
-function resetPromptForLevel(level) {
-    const prompts = {
-        basic: 'usuario@linux:~$',
-        intermediate: 'usuario@linux:~$',
-        advanced: 'usuario@linux:~$'
-    };
-
-    elements.prompt.textContent = prompts[level] || 'usuario@linux:~$';
 }

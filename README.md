@@ -3,7 +3,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-222222?logo=githubpages&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.1-blue)
 
 Web educativa e interactiva para aprender comandos de Linux mediante retos progresivos, terminal simulada, pistas y desbloqueo de niveles por `FLAGS`.
 
@@ -17,7 +17,7 @@ Linux Academy está pensada para que el alumnado practique comandos de Linux de 
 ## Características
 
 - Aprendizaje por niveles: básico, intermedio y avanzado.
-- Terminal interactiva para practicar comandos.
+- Terminal interactiva para practicar comandos, que acepta las distintas formas correctas de escribir cada uno.
 - Explicación, misión y pista para cada ejercicio.
 - Sistema de `FLAGS` para desbloquear el siguiente nivel.
 - Progreso persistente en `localStorage`.
@@ -25,15 +25,16 @@ Linux Academy está pensada para que el alumnado practique comandos de Linux de 
 - Catálogo de comandos separado en un archivo propio para facilitar el mantenimiento.
 - Historial de terminal con navegación mediante flechas arriba y abajo.
 - Posibilidad de limpiar la terminal con `clear`.
-- Exportación e importación del progreso.
-- Backup firmado del progreso para evitar modificaciones manuales del JSON.
+- Exportación e importación del progreso, también entre navegadores distintos.
 
 ## Estructura del proyecto
 
 - `index.html`: estructura de la interfaz.
 - `styles.css`: diseño visual, layout responsive y componentes.
 - `script.js`: lógica principal de la aplicación, progreso y eventos.
-- `commands-data.js`: base de datos de comandos, niveles y configuración.
+- `commands-data.js`: base de datos de comandos, niveles y comprobación de respuestas.
+- `progress.js`: lectura y validación del progreso guardado.
+- `tests/`: pruebas de los ejercicios y del progreso.
 - `assets/`: iconos y recursos gráficos.
 
 ## Cómo funciona
@@ -44,8 +45,8 @@ Linux Academy está pensada para que el alumnado practique comandos de Linux de 
 4. Si la respuesta es correcta, el progreso se actualiza y se carga el siguiente reto.
 5. Al completar un nivel, se obtiene una `FLAG`.
 6. La `FLAG` desbloquea el siguiente nivel.
-7. El usuario puede exportar su progreso a un archivo JSON firmado.
-8. El usuario puede importar ese archivo para continuar donde lo dejó.
+7. El usuario puede exportar su progreso a un archivo JSON.
+8. El usuario puede importar ese archivo, en este u otro navegador, para continuar donde lo dejó.
 
 ## Objetivo didáctico
 
@@ -76,18 +77,19 @@ Linux Academy permite guardar y recuperar el avance del usuario mediante un arch
 - `Exportar progreso`: genera un backup del avance actual.
 - `Importar progreso`: restaura el progreso guardado.
 
-### Protección del backup
+Al importar se comprueba que el contenido sea coherente. También se admiten las copias hechas con la versión 2.0.
 
-El archivo exportado incluye una firma de integridad para dificultar la manipulación manual del contenido.
+## Pruebas
 
-## Novedades de la versión 2.0
+Con Node 18 o superior, sin instalar nada:
 
-- Refactor del JavaScript principal.
-- Separación de datos en `commands-data.js`.
-- Rediseño más visual e intuitivo de la interfaz.
-- Panel de progreso mejorado.
-- Terminal más limpia, con scroll e historial.
-- Exportación e importación segura del progreso.
+```bash
+node --test tests/*.test.js
+```
+
+## Versiones
+
+Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
