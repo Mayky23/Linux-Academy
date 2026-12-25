@@ -1,5 +1,10 @@
 # Linux Academy
 
+![License](https://img.shields.io/badge/license-MIT-green)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-222222?logo=githubpages&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+
 Web educativa e interactiva para aprender comandos de Linux mediante retos progresivos, terminal simulada, pistas y desbloqueo de niveles por `FLAGS`.
 
 Linux Academy está pensada para que el alumnado practique comandos de Linux de una forma más visual y guiada que una lista tradicional de ejercicios. La aplicación propone retos por niveles, valida la orden introducida en una terminal simulada y muestra el progreso del usuario durante el aprendizaje.
@@ -83,3 +88,9 @@ El archivo exportado incluye una firma de integridad para dificultar la manipula
 - Panel de progreso mejorado.
 - Terminal más limpia, con scroll e historial.
 - Exportación e importación segura del progreso.
+
+---
+
+## Licencia
+
+Distribuido bajo licencia [MIT](LICENSE). © 2026 Miguel Ángel Roldán de Haro ([Mayky23](https://github.com/Mayky23)).
